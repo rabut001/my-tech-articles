@@ -37,7 +37,7 @@ AI エージェント向けのルールは [AGENTS.md](AGENTS.md)、skill は [.
 書きかけの記事も、Qiita での見た目で確認できます。Docker が必要です。
 
 ```bash
-python3 scripts/preview.py --login   # 最初の1回だけ。Qiita のトークンを登録する
+python3 scripts/preview.py --login   # 最初の1回だけ。Qiita のトークンを登録する(.env に QIITA_TOKEN=... と書いてもよい)
 python3 scripts/preview.py 0002      # http://localhost:8888 を開く。Ctrl+C で終了
 ```
 

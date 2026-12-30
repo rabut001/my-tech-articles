@@ -2,6 +2,7 @@
 """posts/ の記事を1本、Qiita での見た目で確認する(投稿はされない)。
 
   python3 scripts/preview.py --login    最初の1回だけ。Qiita のトークンを登録する
+                                        (.env に QIITA_TOKEN=... と書いてもよい)
   python3 scripts/preview.py 0002       http://localhost:8888 で確認する(Ctrl+C で終了)
 
 article.md を保存すると、画面に反映される。書きかけでも表示できる。

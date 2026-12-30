@@ -3,6 +3,9 @@ services:
   preview:
     build: tools/preview
     init: true
+    env_file:
+      - path: .env # QIITA_TOKEN=... を書く。Git 管理外。qiita login で登録したものより優先される
+        required: false
     volumes:
       - type: bind
         source: ./.preview # scripts/preview.py が作る
