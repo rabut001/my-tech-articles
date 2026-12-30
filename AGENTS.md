@@ -15,6 +15,7 @@
 | `posts/*/images/` | 画像。`article.md` からは `images/...` と相対パスで書く |
 | `qiita/public/` | Qiita に投稿する版。`scripts/publish.py` が作る。直接編集しない(記事 ID の復旧だけは例外) |
 | `private/` | Git 管理外。生データ、伏せる文字列の一覧、未公開のネタ |
+| `tools/preview/`、`compose.yaml` | Qiita のプレビュー用の Docker 設定。書き出し先は Git 管理外の `.preview/` |
 | `.agents/skills/` | skill の実体。`.claude/skills/` には skill ごとのリンクだけを置く |
 
 - `NNNN` は4桁の連番で、フォルダを作った順。公開順ではない。欠番は埋めない。番号の重複を避けるため、フォルダは `main` で作る。
@@ -32,7 +33,7 @@
 
 ## 公開の流れ
 
-1. skill `pre-publish` に従って点検する。
+1. skill `pre-publish` に従って点検する。見た目は `python3 scripts/preview.py NNNN` で確認できる。
 2. `python3 scripts/publish.py NNNN` で内容を表示する。利用者の了承を得てから `--yes` を付けて実行し、`qiita/public/` に書き出す。
 3. commit して `main` に push する。GitHub Actions が、変更された1記事だけを投稿し、記事 ID を書き戻す。
 4. `git pull` し、README の記事一覧を更新する。
@@ -53,6 +54,8 @@
 
 ## 作業環境
 
-- スクリプトは Python 3.9 以降の標準ライブラリだけで動く。
+- スクリプトは Python 3.9 以降の標準ライブラリだけで動く。プレビューだけは Docker を使う。
+- Qiita CLI を直接実行しない。過去記事が取り込まれ、画面のボタンからも投稿できてしまう。`scripts/preview.py` は、どちらも止めている。
+- Qiita CLI のバージョンは、`tools/preview/Dockerfile` と `.github/workflows/publish-qiita.yml` でそろえる。
 - clone したら `git config core.hooksPath .githooks` を実行する。伏せる文字列を含む commit を止める検査が有効になる。
 - `scripts/` を変えたら `python3 -m unittest discover tests` を実行する。

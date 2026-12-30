@@ -1,0 +1,17 @@
+# Qiita のプレビュー用。scripts/preview.py から使う
+services:
+  preview:
+    build: tools/preview
+    init: true
+    volumes:
+      - type: bind
+        source: ./.preview # scripts/preview.py が作る
+        target: /work
+        bind:
+          create_host_path: false
+      - qiita-cli-config:/home/node/.config/qiita-cli # qiita login で登録したトークン
+    ports:
+      - "127.0.0.1:8888:8888"
+
+volumes:
+  qiita-cli-config:

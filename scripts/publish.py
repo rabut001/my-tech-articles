@@ -94,7 +94,7 @@ def to_qiita(slug, title, tags, body, item_id, updated_at):
         for line, outside in outside_code(body)
     ]
     quote = lambda value: json.dumps(value, ensure_ascii=False)
-    front = ["title: " + quote(title), "tags:", *("  - " + quote(tag) for tag in tags)]
+    front = ["title: " + quote(title), "tags:" if tags else "tags: []", *("  - " + quote(tag) for tag in tags)]
     front += [
         "private: false",
         "updated_at: " + quote(updated_at),

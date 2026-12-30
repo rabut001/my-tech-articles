@@ -1,8 +1,9 @@
 # 公開しないもの(生データ、伏せる文字列の一覧、未公開のネタ)
 /private/
 
-# Qiita CLI が作る作業用ファイル
+# Qiita CLI が作る作業用ファイルと、プレビュー用の書き出し
 .remote/
+/.preview/
 credentials.json
 
 .env

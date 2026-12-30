@@ -32,6 +32,19 @@ GitHub Actions                   変更された1記事だけを Qiita に投稿
 
 AI エージェント向けのルールは [AGENTS.md](AGENTS.md)、skill は [.agents/skills/](.agents/skills/) が実体です。Claude Code 用の `CLAUDE.md` と `.claude/skills/` は、そこを参照しています。
 
+## プレビュー
+
+書きかけの記事も、Qiita での見た目で確認できます。Docker が必要です。
+
+```bash
+python3 scripts/preview.py --login   # 最初の1回だけ。Qiita のトークンを登録する
+python3 scripts/preview.py 0002      # http://localhost:8888 を開く。Ctrl+C で終了
+```
+
+- `article.md` を保存すると、画面に反映されます。
+- 本文は表示のために Qiita に送られますが、投稿はされません。画面の「記事を投稿する」ボタンを押しても、投稿できないようにしています。
+- 画像は GitHub の URL で参照するため、push するまで表示されません。
+
 ## 使いはじめるとき
 
 1. `git config core.hooksPath .githooks` で commit 前の検査を有効にします。

@@ -12,6 +12,7 @@ from unittest import mock
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
 import check_private  # noqa: E402
+import preview  # noqa: E402
 import publish  # noqa: E402
 from common import Stop  # noqa: E402
 
@@ -24,7 +25,7 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
-        for module in (publish, check_private):
+        for module in (publish, check_private, preview):
             patch = mock.patch.object(module, "ROOT", self.root)
             patch.start()
             self.addCleanup(patch.stop)
@@ -182,6 +183,28 @@ class CheckPrivate(Base):
         self.write("posts/memo.md", "ふつうの文\n")
         self.git("add", "posts/memo.md", "private/0001/mask.md")
         self.assertEqual(check_private.main(), 1)
+
+
+
+class Preview(Base):
+    def setUp(self):
+        super().setUp()
+        (self.root / ".preview/public").mkdir(parents=True)
+        self.output = self.root / f".preview/public/{ONE}.md"
+
+    def test_draft_is_exported_only_to_preview(self):
+        self.write(f"posts/{ONE}/article.md", "---\ntitle: 題名\ntags:\n---\n\n書きかけ TODO\n")
+        preview.export(ONE)
+        self.assertIn("tags: []", self.output.read_text(encoding="utf-8"))
+        self.assertIn("書きかけ TODO", self.output.read_text(encoding="utf-8"))
+        self.assertFalse(self.public(ONE).exists())
+
+    def test_masked_text_is_not_sent(self):
+        self.write("private/0001/mask.md", "| する | `Secret-Name` | Folder-A | |\n")
+        self.article(ONE, "secret-name\n")
+        with self.assertRaisesRegex(Stop, "伏せる文字列"):
+            preview.export(ONE)
+        self.assertFalse(self.output.exists())
 
 
 if __name__ == "__main__":
