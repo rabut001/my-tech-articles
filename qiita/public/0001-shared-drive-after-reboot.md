@@ -1,17 +1,19 @@
 ---
-title: "再起動後に片方のネットワークドライブだけ「利用不可」 ― 舐めていたら16GBのログダンプを調べるハメになった"
+title: 再起動後に片方のネットワークドライブだけ「利用不可」 ― 舐めていたら16GBのログダンプを調べるハメになった
 tags:
-  - "Windows"
-  - "ネットワークドライブ"
-  - "smb"
-  - "トラブルシューティング"
-  - "Claude"
+  - Windows
+  - ネットワークドライブ
+  - smb
+  - トラブルシューティング
+  - Claude
 private: false
-updated_at: "2026-11-29T18:18:25+09:00"
+updated_at: '2026-12-30T16:50:40+09:00'
 id: cba69272d5ac6f5ea150
 organization_url_name: null
 slide: false
 ignorePublish: false
+posting_campaign_uuid: null
+agreed_posting_campaign_term: false
 ---
 # この記事は何か
 
