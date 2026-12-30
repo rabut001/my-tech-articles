@@ -226,7 +226,7 @@ net use L: \\nas001\LocalAreaShared /user:nas001\rabut /persistent:no
 
 `/persistent:no` にしているのは、Windows の「起動時の復元」の対象から外すためです。そうすると、起動時に復元が失敗しないので、次の通知も出なくなります。
 
-![image.png](https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/944269/bc342e3f-3c2f-4380-bc61-7446c26e6948.png)
+![ネットワーク ドライブに再接続できませんでした、という通知](https://raw.githubusercontent.com/rabut001/my-tech-articles/main/posts/0001-shared-drive-after-reboot/images/12_reconnect_failed_notification.png)
 
 
 
