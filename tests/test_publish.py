@@ -206,6 +206,27 @@ class Preview(Base):
             preview.export(ONE)
         self.assertFalse(self.output.exists())
 
+    def test_second_start_leaves_the_first_alone(self):
+        self.output.write_text("表示中", encoding="utf-8")
+        with mock.patch.object(preview, "containers", return_value=["first"]), \
+                mock.patch.object(preview.subprocess, "Popen") as popen, \
+                mock.patch.object(preview.subprocess, "run") as run:
+            with self.assertRaisesRegex(Stop, "すでに動いています"):
+                preview.preview("0002")
+        popen.assert_not_called()
+        run.assert_not_called()
+        self.assertEqual(self.output.read_text(encoding="utf-8"), "表示中")
+
+    def test_only_own_container_is_removed(self):
+        # 起動の確認をすり抜けて名前がぶつかった場合。自分のコンテナはできていない
+        with mock.patch.object(preview, "containers", return_value=[]) as containers, \
+                mock.patch.object(preview.subprocess, "Popen") as popen, \
+                mock.patch.object(preview.subprocess, "run") as run:
+            popen.return_value.poll.return_value = popen.return_value.returncode = 1
+            self.assertEqual(preview.preview("0001"), 1)
+        self.assertIn("label=my-tech-articles.preview=", containers.call_args.args[0])
+        run.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

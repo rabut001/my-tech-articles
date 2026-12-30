@@ -3,7 +3,7 @@
 
   python3 scripts/preview.py --login    最初の1回だけ。Qiita のトークンを登録する
                                         (.env に QIITA_TOKEN=... と書いてもよい)
-  python3 scripts/preview.py 0002       http://localhost:8888 で確認する(Ctrl+C で終了)
+  python3 scripts/preview.py 0002       表示された URL を開いて確認する(Ctrl+C で終了)
 
 article.md を保存すると、画面に反映される。書きかけでも表示できる。
 """
@@ -11,12 +11,15 @@ import argparse
 import shutil
 import subprocess
 import time
+import urllib.request
+import uuid
 
 from common import ROOT, Stop, find_masks, load_masks, run_main
 from publish import find_slug, parse_article, to_qiita
 
 COMPOSE = ["docker", "compose", "run", "--rm", "--build"]
 CONTAINER = "my-tech-articles-preview"
+SERVER = "http://localhost:8888"
 
 
 def export(slug):
@@ -34,19 +37,47 @@ def export(slug):
     target.write_text(to_qiita(slug, title, tags, body, None, ""), encoding="utf-8")
 
 
+def containers(filter_):
+    """条件に合うコンテナの ID を返す(止まっているものも含む)。"""
+    result = subprocess.run(["docker", "ps", "--all", "--quiet", "--filter", filter_], capture_output=True, text=True)
+    if result.returncode:
+        raise Stop(f"Docker を使えません。\n{result.stderr.strip()}")
+    return result.stdout.split()
+
+
+def is_ready():
+    """プレビューの画面を開ける状態かどうか。"""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(f"{SERVER}/api/items", timeout=1) as response:
+            return response.status == 200
+    except OSError:
+        return False
+
+
 def preview(number):
     slug = find_slug(number)
+    # 書き出し先も共有しているので、何かを変える前に確かめる
+    if containers(f"name=^/{CONTAINER}$"):
+        raise Stop("プレビューは、すでに動いています。動かしたターミナルで Ctrl+C を押してから、やり直してください。\n"
+                   f"見つからないときは、次のコマンドで止められます: docker rm --force {CONTAINER}")
     folder = ROOT / ".preview" / "public"
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     export(slug)
     source = ROOT / "posts" / slug / "article.md"
     seen = source.stat().st_mtime_ns
-    print(f"{slug} を http://localhost:8888 で表示します(Ctrl+C で終了)。", flush=True)
-    process = subprocess.Popen([*COMPOSE, "--name", CONTAINER, "--service-ports", "preview"], cwd=ROOT)
+    print(f"{slug} のプレビューを起動しています。", flush=True)
+    label = f"my-tech-articles.preview={uuid.uuid4().hex}"
+    process = subprocess.Popen(
+        [*COMPOSE, "--name", CONTAINER, "--label", label, "--service-ports", "preview"], cwd=ROOT)
+    ready = interrupted = False
     try:
         while process.poll() is None:
             time.sleep(0.5)
+            if not ready and is_ready():
+                ready = True
+                print(f"\n次の URL で確認できます(Ctrl+C で終了)。\n{SERVER}/items/show?basename={slug}\n", flush=True)
             now = source.stat().st_mtime_ns if source.is_file() else seen
             if now == seen:
                 continue
@@ -56,12 +87,14 @@ def preview(number):
             except (Stop, ValueError) as error:
                 print(f"表示は前のままです: {error}", flush=True)
     except KeyboardInterrupt:
-        pass
+        interrupted = True
     finally:
-        # Ctrl+C のあとにコンテナが残り、次の起動でポートがぶつかるのを防ぐ
-        subprocess.run(["docker", "rm", "--force", CONTAINER], capture_output=True)
+        # Ctrl+C のあとにコンテナが残り、次の起動でポートがぶつかるのを防ぐ。
+        # 名前で消すと、ほかで動いているプレビューを止めうるので、自分が作ったものだけを消す
+        for container in containers(f"label={label}"):
+            subprocess.run(["docker", "rm", "--force", container], capture_output=True)
         process.wait()
-    return 0 if process.returncode in (0, 130, 143) else 1
+    return 0 if interrupted or process.returncode in (0, 130, 143) else 1
 
 
 def main():
