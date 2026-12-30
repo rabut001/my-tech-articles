@@ -7,6 +7,7 @@
 | 番号 | 記事 | 公開日 |
 |---|---|---|
 | 0001 | [再起動後に片方のネットワークドライブだけ「利用不可」 ― 舐めていたら16GBのログダンプを調べるハメになった](https://qiita.com/rabut/items/cba69272d5ac6f5ea150)([原稿とデータ](posts/0001-shared-drive-after-reboot/)) | 2026-11-29 |
+| 0002 | [「これだから現場を知らないAIは…」と思っていたら、AIが「現場の確認役」を連れてきた](https://qiita.com/rabut/items/4d47c15c3d80db73f958)([原稿とデータ](posts/0002-ai-realism-checker/)) | 2026-12-31 |
 
 ## しくみ
 
