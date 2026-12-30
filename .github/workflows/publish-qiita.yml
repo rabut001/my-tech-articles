@@ -1,0 +1,60 @@
+# qiita/public/ で変更された1記事だけを Qiita に投稿する。
+# Qiita 公式の Action は変更のある全記事を投稿し、過去記事も commit するため使わない。
+name: Publish to Qiita
+
+on:
+  push:
+    branches: [main]
+    paths: ["qiita/public/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Select the article
+        id: select
+        run: python3 scripts/publish.py --ci "$BEFORE" "$AFTER"
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          QIITA_TOKEN: ${{ secrets.QIITA_TOKEN }}
+
+      - uses: actions/setup-node@v7
+        if: steps.select.outputs.name != ''
+        with:
+          node-version: "24"
+
+      - name: Publish
+        if: steps.select.outputs.name != ''
+        run: |
+          npm install -g @qiita/qiita-cli@1.14.0
+          qiita publish "$NAME" --root qiita
+        env:
+          NAME: ${{ steps.select.outputs.name }}
+          QIITA_TOKEN: ${{ secrets.QIITA_TOKEN }}
+
+      # GITHUB_TOKEN による push では、この workflow は再実行されない
+      - name: Record the article ID
+        if: steps.select.outputs.name != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "qiita/public/$NAME.md"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record Qiita article state: $NAME"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          echo "::error::投稿は済みましたが、記事 ID を書き戻せませんでした。qiita/public/$NAME.md の id を手で記入してください。"
+          exit 1
+        env:
+          NAME: ${{ steps.select.outputs.name }}

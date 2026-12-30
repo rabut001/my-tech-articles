@@ -1,0 +1,5 @@
+
+ServerName : nas001
+ShareName  : Media
+UserName   : PC001\rabut
+Credential : nas001\rabut
