@@ -1,17 +1,19 @@
 ---
-title: "「これだから現場を知らないAIは…」と思っていたら、AIが「現場の確認役」を連れてきた"
+title: 「これだから現場を知らないAIは…」と思っていたら、AIが「現場の確認役」を連れてきた
 tags:
-  - "ClaudeCode"
-  - "AI"
-  - "生成AI"
-  - "AIエージェント"
-  - "要件定義"
+  - ClaudeCode
+  - AI
+  - 生成AI
+  - AIエージェント
+  - 要件定義
 private: false
-updated_at: ""
-id: null
+updated_at: '2026-12-31T00:08:52+09:00'
+id: 4d47c15c3d80db73f958
 organization_url_name: null
 slide: false
 ignorePublish: false
+posting_campaign_uuid: null
+agreed_posting_campaign_term: false
 ---
 # 1. この記事は何か
 
